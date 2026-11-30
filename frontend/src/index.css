@@ -1,0 +1,246 @@
+/* ===== Reset & Base ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: #f0f4f8;
+  color: #1a202c;
+  min-height: 100vh;
+}
+
+/* ===== App Shell ===== */
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.app-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.subtitle {
+  margin-top: 0.4rem;
+  color: #718096;
+  font-size: 0.95rem;
+}
+
+/* ===== Loading ===== */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: center;
+  font-size: 1rem;
+  color: #4a5568;
+  padding: 2rem;
+}
+
+.spinner {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid #e2e8f0;
+  border-top-color: #4299e1;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== Fetch Error ===== */
+.fetch-error {
+  background: #fff5f5;
+  border: 1px solid #feb2b2;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  text-align: center;
+  color: #c53030;
+}
+
+.retry-btn {
+  margin-top: 0.75rem;
+  padding: 0.4rem 1rem;
+  background: #c53030;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+}
+
+.retry-btn:hover {
+  background: #9b2c2c;
+}
+
+/* ===== Filter Tabs ===== */
+.filter-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.filter-tab {
+  padding: 0.4rem 1.1rem;
+  border: 2px solid #cbd5e0;
+  border-radius: 20px;
+  background: white;
+  color: #4a5568;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-tab:hover {
+  border-color: #4299e1;
+  color: #4299e1;
+}
+
+.filter-tab.active {
+  background: #4299e1;
+  border-color: #4299e1;
+  color: white;
+  font-weight: 600;
+}
+
+/* ===== Empty Message ===== */
+.empty-message {
+  text-align: center;
+  color: #718096;
+  padding: 2rem;
+  font-style: italic;
+}
+
+/* ===== Student List ===== */
+.student-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ===== Student Row ===== */
+.student-row {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  transition: box-shadow 0.2s;
+}
+
+.student-row:hover {
+  box-shadow: 0 4px 10px rgba(0,0,0,.1);
+}
+
+.student-row.pending {
+  border-left: 4px solid #ed8936;
+}
+
+.student-row.completed {
+  border-left: 4px solid #48bb78;
+}
+
+.student-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.student-id {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #718096;
+  min-width: 3rem;
+}
+
+.student-name {
+  font-weight: 600;
+  font-size: 1rem;
+  flex: 1;
+}
+
+/* Status badge */
+.status-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-pending   { background: #fef3c7; color: #92400e; }
+.status-nipun     { background: #c6f6d5; color: #22543d; }
+.status-non_nipun { background: #ebf4ff; color: #2b6cb0; }
+.status-absent    { background: #fed7d7; color: #9b2c2c; }
+
+/* ===== Student Action (pending row) ===== */
+.student-action {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.student-action select {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background: white;
+  cursor: pointer;
+}
+
+.student-action select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.save-btn {
+  padding: 0.4rem 1.1rem;
+  background: #4299e1;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.save-btn:hover:not(:disabled) {
+  background: #3182ce;
+}
+
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ===== Save Error ===== */
+.save-error {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #c53030;
+  background: #fff5f5;
+  border: 1px solid #feb2b2;
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+}
