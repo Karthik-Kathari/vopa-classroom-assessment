@@ -4,6 +4,8 @@ import { fetchStudents } from "./api";
 import StudentRoster from "./StudentRoster";
 import "./index.css";
 
+const COMPLETED_STATUSES = new Set(["NIPUN", "NON_NIPUN", "ABSENT"]);
+
 export default function App() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,37 +36,98 @@ export default function App() {
     );
   };
 
+  const totalCount = students.length;
+  const pendingCount = students.filter((s) => s.status === "PENDING").length;
+  const completedCount = students.filter((s) =>
+    COMPLETED_STATUSES.has(s.status)
+  ).length;
+
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>Classroom Assessment &#8212; Reading</h1>
-        <p className="subtitle">Record each student&apos;s reading assessment result.</p>
-      </header>
-
-      <main className="app-main">
-        {loading && (
-          <div className="loading" role="status" aria-live="polite">
-            <span className="spinner" aria-hidden="true" />
-            Loading roster&hellip;
+    <div className="dashboard-page">
+      <div className="dashboard-container">
+        <header className="header-card">
+          <div className="header-top">
+            <div className="header-title-group">
+              <div className="subject-tag">
+                <span className="subject-dot" aria-hidden="true" />
+                Reading Assessment
+              </div>
+              <h1>Classroom Assessment &#8212; Reading</h1>
+              <p className="subtitle">
+                Track class progress and record each student&apos;s reading outcome.
+              </p>
+            </div>
           </div>
-        )}
 
-        {!loading && fetchError && (
-          <div className="fetch-error" role="alert">
-            <p>&#9888; {fetchError}</p>
-            <button onClick={loadStudents} className="retry-btn">
-              Retry
-            </button>
+          <div className="summary-grid" aria-label="Assessment summary">
+            <div className="summary-card summary-total">
+              <span className="summary-label">Total Students</span>
+              <span className="summary-value">
+                {loading ? "—" : totalCount}
+              </span>
+            </div>
+            <div className="summary-card summary-pending">
+              <span className="summary-label">Pending</span>
+              <span className="summary-value">
+                {loading ? "—" : pendingCount}
+              </span>
+            </div>
+            <div className="summary-card summary-completed">
+              <span className="summary-label">Completed</span>
+              <span className="summary-value">
+                {loading ? "—" : completedCount}
+              </span>
+            </div>
           </div>
-        )}
+        </header>
 
-        {!loading && !fetchError && (
-          <StudentRoster
-            students={students}
-            onStudentUpdated={handleStudentUpdated}
-          />
-        )}
-      </main>
+        <main className="dashboard-main">
+          {loading && (
+            <div
+              className="loading-card"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="loading-header">
+                <span className="spinner" aria-hidden="true" />
+                <span>Loading class roster&hellip;</span>
+              </div>
+              <div className="skeleton-list" aria-hidden="true">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="skeleton-row">
+                    <div className="skeleton-avatar shimmer" />
+                    <div className="skeleton-lines">
+                      <div className="skeleton-line short shimmer" />
+                      <div className="skeleton-line long shimmer" />
+                    </div>
+                    <div className="skeleton-pill shimmer" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!loading && fetchError && (
+            <div className="fetch-error-card" role="alert">
+              <div className="error-icon" aria-hidden="true">!</div>
+              <div className="error-content">
+                <h2>Unable to load class roster</h2>
+                <p>{fetchError}</p>
+              </div>
+              <button onClick={loadStudents} className="retry-btn">
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {!loading && !fetchError && (
+            <StudentRoster
+              students={students}
+              onStudentUpdated={handleStudentUpdated}
+            />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

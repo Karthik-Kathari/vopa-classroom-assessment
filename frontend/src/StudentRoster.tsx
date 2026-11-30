@@ -22,6 +22,12 @@ export default function StudentRoster({ students, onStudentUpdated }: Props) {
     Record<string, { saving: boolean; error: string | null }>
   >({});
 
+  const counts: Record<FilterType, number> = {
+    ALL: students.length,
+    PENDING: students.filter((s) => s.status === "PENDING").length,
+    COMPLETED: students.filter((s) => COMPLETED_STATUSES.has(s.status)).length,
+  };
+
   const filteredStudents = students.filter((s) => {
     if (activeFilter === "ALL") return true;
     if (activeFilter === "PENDING") return s.status === "PENDING";
@@ -55,33 +61,48 @@ export default function StudentRoster({ students, onStudentUpdated }: Props) {
   };
 
   return (
-    <div className="roster">
-      <div className="filter-tabs" role="tablist" aria-label="Filter students">
-        {FILTER_OPTIONS.map((opt) => (
-          <button
-            key={opt.value}
-            role="tab"
-            aria-selected={activeFilter === opt.value}
-            className={`filter-tab ${activeFilter === opt.value ? "active" : ""}`}
-            onClick={() => setActiveFilter(opt.value)}
-          >
-            {opt.label}
-          </button>
-        ))}
+    <section className="roster-section" aria-label="Student assessment roster">
+      <div className="roster-toolbar">
+        <div className="filter-tabs" role="tablist" aria-label="Filter students">
+          {FILTER_OPTIONS.map((opt) => {
+            const isActive = activeFilter === opt.value;
+            return (
+              <button
+                key={opt.value}
+                role="tab"
+                aria-selected={isActive}
+                className={`filter-tab ${isActive ? "active" : ""}`}
+                onClick={() => setActiveFilter(opt.value)}
+              >
+                <span>{opt.label}</span>
+                <span className="filter-count">{counts[opt.value]}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {filteredStudents.length === 0 ? (
-        <p className="empty-message">
-          No students match the &ldquo;{activeFilter.toLowerCase()}&rdquo; filter.
-        </p>
+        <div className="empty-banner" role="status">
+          <div className="empty-icon" aria-hidden="true">&#128203;</div>
+          <p className="empty-title">
+            No {activeFilter.toLowerCase()} students found
+          </p>
+          <p className="empty-subtitle">
+            {activeFilter === "PENDING"
+              ? "All students have received an assessment result."
+              : "Switch to another filter tab to view the class roster."}
+          </p>
+        </div>
       ) : (
         <ul className="student-list" aria-label="Student roster">
-          {filteredStudents.map((student) => {
+          {filteredStudents.map((student, index) => {
             const state = savingMap[student.id];
             return (
               <StudentRow
                 key={student.id}
                 student={student}
+                index={index}
                 isSaving={state?.saving ?? false}
                 saveError={state?.error ?? null}
                 onSave={handleSave}
@@ -90,7 +111,6 @@ export default function StudentRoster({ students, onStudentUpdated }: Props) {
           })}
         </ul>
       )}
-    </div>
+    </section>
   );
 }
-

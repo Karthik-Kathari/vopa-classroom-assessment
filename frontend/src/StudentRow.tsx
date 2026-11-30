@@ -3,6 +3,7 @@ import type { Student } from "./types";
 
 interface Props {
   student: Student;
+  index?: number;
   isSaving: boolean;
   saveError: string | null;
   onSave: (studentId: string, result: "NIPUN" | "NON_NIPUN" | "ABSENT") => void;
@@ -21,54 +22,109 @@ const STATUS_LABELS: Record<string, string> = {
   ABSENT: "Absent",
 };
 
-export default function StudentRow({ student, isSaving, saveError, onSave }: Props) {
-  const [selectedResult, setSelectedResult] = useState<"NIPUN" | "NON_NIPUN" | "ABSENT">("NIPUN");
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export default function StudentRow({
+  student,
+  index = 0,
+  isSaving,
+  saveError,
+  onSave,
+}: Props) {
+  const [selectedResult, setSelectedResult] = useState<
+    "NIPUN" | "NON_NIPUN" | "ABSENT"
+  >("NIPUN");
   const isPending = student.status === "PENDING";
+  const statusKey = student.status.toLowerCase();
 
   return (
-    <li className={`student-row ${isPending ? "pending" : "completed"}`}>
-      <div className="student-info">
-        <span className="student-id">{student.id}</span>
-        <span className="student-name">{student.name}</span>
-        <span className={`status-badge status-${student.status.toLowerCase()}`}>
-          {STATUS_LABELS[student.status] ?? student.status}
-        </span>
+    <li
+      className={`student-card ${isPending ? "is-pending" : "is-completed"}`}
+      style={{ animationDelay: `${Math.min(index * 45, 250)}ms` }}
+    >
+      <div className="student-card-main">
+        <div className="student-identity">
+          <div
+            className={`avatar avatar-${statusKey}`}
+            aria-hidden="true"
+          >
+            {getInitials(student.name)}
+          </div>
+
+          <div className="student-details">
+            <div className="student-name-row">
+              <span className="student-name">{student.name}</span>
+              <span className="student-id">{student.id}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="student-status-wrap">
+          <span className={`status-pill status-${statusKey}`}>
+            <span className="status-dot" aria-hidden="true" />
+            {STATUS_LABELS[student.status] ?? student.status}
+          </span>
+        </div>
       </div>
 
       {isPending && (
-        <div className="student-action">
-          <select
-            value={selectedResult}
-            disabled={isSaving}
-            aria-label={`Result for ${student.name}`}
-            onChange={(e) =>
-              setSelectedResult(e.target.value as "NIPUN" | "NON_NIPUN" | "ABSENT")
-            }
+        <div className="student-actions-bar">
+          <div
+            className="segmented-options"
+            role="radiogroup"
+            aria-label={`Select assessment result for ${student.name}`}
           >
-            {RESULT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            {RESULT_OPTIONS.map((opt) => {
+              const isSelected = selectedResult === opt.value;
+              const optClass = opt.value.toLowerCase();
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  disabled={isSaving}
+                  onClick={() => setSelectedResult(opt.value)}
+                  className={`option-btn option-${optClass} ${
+                    isSelected ? "selected" : ""
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
 
           <button
+            type="button"
             disabled={isSaving}
             aria-busy={isSaving}
             onClick={() => onSave(student.id, selectedResult)}
             className="save-btn"
           >
-            {isSaving ? "Saving…" : "Save"}
+            {isSaving ? (
+              <>
+                <span className="btn-spinner" aria-hidden="true" />
+                Saving&#8230;
+              </>
+            ) : (
+              "Save"
+            )}
           </button>
         </div>
       )}
 
       {saveError && (
-        <p className="save-error" role="alert">
-          ⚠ {saveError}
-        </p>
+        <div className="save-error-banner" role="alert">
+          <span className="save-error-icon" aria-hidden="true">!</span>
+          <span>{saveError}</span>
+        </div>
       )}
     </li>
   );
 }
-
