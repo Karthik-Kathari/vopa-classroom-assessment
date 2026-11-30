@@ -71,3 +71,4 @@ export default function StudentRow({ student, isSaving, saveError, onSave }: Pro
     </li>
   );
 }
+

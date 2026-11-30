@@ -18,8 +18,6 @@ const COMPLETED_STATUSES = new Set(["NIPUN", "NON_NIPUN", "ABSENT"]);
 
 export default function StudentRoster({ students, onStudentUpdated }: Props) {
   const [activeFilter, setActiveFilter] = useState<FilterType>("ALL");
-
-  // Per-student saving state: studentId → { saving, error }
   const [savingMap, setSavingMap] = useState<
     Record<string, { saving: boolean; error: string | null }>
   >({});
@@ -58,7 +56,6 @@ export default function StudentRoster({ students, onStudentUpdated }: Props) {
 
   return (
     <div className="roster">
-      {/* Filter tabs */}
       <div className="filter-tabs" role="tablist" aria-label="Filter students">
         {FILTER_OPTIONS.map((opt) => (
           <button
@@ -73,7 +70,6 @@ export default function StudentRoster({ students, onStudentUpdated }: Props) {
         ))}
       </div>
 
-      {/* Student list */}
       {filteredStudents.length === 0 ? (
         <p className="empty-message">
           No students match the &ldquo;{activeFilter.toLowerCase()}&rdquo; filter.
@@ -97,3 +93,4 @@ export default function StudentRoster({ students, onStudentUpdated }: Props) {
     </div>
   );
 }
+

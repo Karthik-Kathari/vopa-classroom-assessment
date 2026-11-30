@@ -104,8 +104,16 @@ Two tests run:
 **Request/response validation**  
 Pydantic models enforce types at the boundary. `ResultValue` is a `str` Enum limited to `NIPUN`, `NON_NIPUN`, and `ABSENT`; any other value causes a 422 Unprocessable Entity before the handler is even called.
 
-**SQLite persistence**  
-A single `students` table stores `id`, `name`, and `status`. The DB file (`assessment.db`) lives next to `main.py`. On startup, `init_db()` creates the table if absent and seeds the five sample students only if the table is empty — so a restart never overwrites saved data.
+**SQLite persistence & initial seed data**  
+A single `students` table stores `id`, `name`, and `status`. The DB file (`assessment.db`) lives next to `main.py`. On startup, `init_db()` creates the table if absent and seeds the five sample students only if the table is empty — so a restart never overwrites saved data:
+
+| Student ID | Student Name | Initial Status |
+|------------|--------------|----------------|
+| `S001` | Asha Pawar | `PENDING` |
+| `S002` | Rohan More | `PENDING` |
+| `S003` | Meera Jadhav | `NIPUN` |
+| `S004` | Kiran Patil | `PENDING` |
+| `S005` | Neha Shinde | `ABSENT` |
 
 **Duplicate prevention**  
 The POST handler checks whether `status != 'PENDING'` before writing. If already set, it returns HTTP 409 without touching the row. The original result is therefore always preserved.
@@ -161,3 +169,4 @@ The PDF explicitly permits frontend filtering. With only five students the full 
 - **Single subject / single assessment date** — the data model stores one status per student; supporting multiple subjects or dates would require a schema change.
 - **Frontend tests** — the brief required only two backend tests; no frontend unit or integration tests were added within the timebox.
 - **CORS origins** — currently hardcoded to `localhost:5173` and `localhost:3000`. In production these would be environment-variable-driven.
+

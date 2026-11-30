@@ -2,9 +2,6 @@ import type { Student, ResultRequest } from "./types";
 
 const BASE_URL = "http://localhost:8000";
 
-/**
- * Fetch the full student roster from the backend.
- */
 export async function fetchStudents(): Promise<Student[]> {
   const res = await fetch(`${BASE_URL}/students`);
   if (!res.ok) {
@@ -13,11 +10,6 @@ export async function fetchStudents(): Promise<Student[]> {
   return res.json();
 }
 
-/**
- * Save an assessment result for a student.
- * Returns the updated student on success.
- * Throws an Error with the server message on failure.
- */
 export async function saveResult(
   studentId: string,
   body: ResultRequest

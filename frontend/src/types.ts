@@ -1,4 +1,3 @@
-// API types
 export type StudentStatus = "PENDING" | "NIPUN" | "NON_NIPUN" | "ABSENT";
 export type FilterType = "ALL" | "PENDING" | "COMPLETED";
 
@@ -11,3 +10,4 @@ export interface Student {
 export interface ResultRequest {
   result: "NIPUN" | "NON_NIPUN" | "ABSENT";
 }
+

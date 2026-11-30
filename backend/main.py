@@ -2,7 +2,6 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from enum import Enum
-from typing import Optional
 import sqlite3
 import os
 
@@ -73,13 +72,11 @@ def init_db():
     conn.close()
 
 
-# Initialise DB on startup
 init_db()
 
 
 @app.get("/students", response_model=list[Student])
 def get_students():
-    """Return the full class roster."""
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("SELECT id, name, status FROM students ORDER BY id")
@@ -123,3 +120,4 @@ def save_result(student_id: str, body: ResultRequest):
     conn.close()
 
     return Student(id=updated["id"], name=updated["name"], status=updated["status"])
+
