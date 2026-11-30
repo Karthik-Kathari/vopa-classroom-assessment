@@ -1,15 +1,17 @@
 import { useState } from "react";
 import type { Student } from "./types";
 
+type ResultChoice = "NIPUN" | "NON_NIPUN" | "ABSENT";
+
 interface Props {
   student: Student;
   index?: number;
   isSaving: boolean;
   saveError: string | null;
-  onSave: (studentId: string, result: "NIPUN" | "NON_NIPUN" | "ABSENT") => void;
+  onRequestSave: (student: Student, result: ResultChoice) => void;
 }
 
-const RESULT_OPTIONS: { label: string; value: "NIPUN" | "NON_NIPUN" | "ABSENT" }[] = [
+const RESULT_OPTIONS: { label: string; value: ResultChoice }[] = [
   { label: "Nipun", value: "NIPUN" },
   { label: "Non-Nipun", value: "NON_NIPUN" },
   { label: "Absent", value: "ABSENT" },
@@ -34,11 +36,11 @@ export default function StudentRow({
   index = 0,
   isSaving,
   saveError,
-  onSave,
+  onRequestSave,
 }: Props) {
-  const [selectedResult, setSelectedResult] = useState<
-    "NIPUN" | "NON_NIPUN" | "ABSENT"
-  >("NIPUN");
+  const [selectedResult, setSelectedResult] = useState<ResultChoice | null>(
+    null
+  );
   const isPending = student.status === "PENDING";
   const statusKey = student.status.toLowerCase();
 
@@ -49,10 +51,7 @@ export default function StudentRow({
     >
       <div className="student-card-main">
         <div className="student-identity">
-          <div
-            className={`avatar avatar-${statusKey}`}
-            aria-hidden="true"
-          >
+          <div className={`avatar avatar-${statusKey}`} aria-hidden="true">
             {getInitials(student.name)}
           </div>
 
@@ -102,9 +101,13 @@ export default function StudentRow({
 
           <button
             type="button"
-            disabled={isSaving}
+            disabled={isSaving || selectedResult === null}
             aria-busy={isSaving}
-            onClick={() => onSave(student.id, selectedResult)}
+            onClick={() => {
+              if (selectedResult !== null) {
+                onRequestSave(student, selectedResult);
+              }
+            }}
             className="save-btn"
           >
             {isSaving ? (

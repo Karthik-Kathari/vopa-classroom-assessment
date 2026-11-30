@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Student } from "./types";
 import { fetchStudents } from "./api";
 import StudentRoster from "./StudentRoster";
+import ToastContainer, { type ToastItem } from "./Toast";
 import "./index.css";
 
 const COMPLETED_STATUSES = new Set(["NIPUN", "NON_NIPUN", "ABSENT"]);
@@ -10,6 +11,17 @@ export default function App() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const nextToastId = useRef(1);
+
+  const addToast = useCallback((type: "success" | "error", message: string) => {
+    const id = nextToastId.current++;
+    setToasts((prev) => [...prev, { id, type, message }]);
+  }, []);
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   const loadStudents = async () => {
     setLoading(true);
@@ -25,6 +37,15 @@ export default function App() {
       setLoading(false);
     }
   };
+
+  const refreshRoster = useCallback(async () => {
+    try {
+      const data = await fetchStudents();
+      setStudents(data);
+    } catch {
+      // Keep current state if background sync fails
+    }
+  }, []);
 
   useEffect(() => {
     loadStudents();
@@ -44,6 +65,8 @@ export default function App() {
 
   return (
     <div className="dashboard-page">
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+
       <div className="dashboard-container">
         <header className="header-card">
           <div className="header-top">
@@ -115,7 +138,7 @@ export default function App() {
                 <p>{fetchError}</p>
               </div>
               <button onClick={loadStudents} className="retry-btn">
-                Try Again
+                Retry
               </button>
             </div>
           )}
@@ -124,6 +147,8 @@ export default function App() {
             <StudentRoster
               students={students}
               onStudentUpdated={handleStudentUpdated}
+              onRefreshRoster={refreshRoster}
+              onNotify={addToast}
             />
           )}
         </main>

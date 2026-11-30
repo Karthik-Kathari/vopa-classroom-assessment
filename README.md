@@ -156,10 +156,13 @@ Teacher selects result → clicks Save
 
 ---
 
-## Implementation Decision
+## Implementation Decisions
 
-**Client-side filtering instead of query-parameter filtering**  
-The PDF explicitly permits frontend filtering. With only five students the full roster fits in a single small response; adding `?status=PENDING` query params would add backend complexity for no measurable benefit at this scale. If the class size grew significantly, moving filtering to the API would be the natural next step.
+1. **Pre-Save Confirmation Modal + HTTP 409 Auto-Sync**  
+   Because each student's assessment result can only be recorded once (enforced by the backend returning `409 Conflict` on duplicates), clicking **Save** requires an explicit selection first (no silent default) and opens a lightweight confirmation modal (`Confirm recording [Result] for [Student Name] ([ID])? This action cannot be undone.`) to prevent accidental submissions. If a `409` still occurs (e.g., from another open tab), the frontend displays an error toast and automatically re-fetches `GET /students` so the UI immediately syncs with the server without any optimistic state mutation.
+
+2. **Client-side filtering instead of query-parameter filtering**  
+   The PDF explicitly permits frontend filtering. With only five students the full roster fits in a single small response; adding `?status=PENDING` query params would add backend complexity for no measurable benefit at this scale. If the class size grew significantly, moving filtering to the API would be the natural next step.
 
 ---
 
