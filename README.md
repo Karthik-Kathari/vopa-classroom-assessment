@@ -6,6 +6,14 @@ A single-screen teacher-facing application for recording student Reading assessm
 
 ---
 
+## Screenshots
+
+![Classroom Assessment Dashboard](docs/screenshots/Screenshot1.png)
+
+![Recording Result and Confirmation](docs/screenshots/Screenshot2.png)
+
+---
+
 ## Prerequisites
 
 | Tool | Minimum version |
